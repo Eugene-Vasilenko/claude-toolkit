@@ -1,0 +1,16 @@
+{
+  "lint-skills": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/lint-skills.py --hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
