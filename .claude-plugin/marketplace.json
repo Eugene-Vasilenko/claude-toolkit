@@ -19,6 +19,11 @@
       "name": "task-delivery",
       "source": "./plugins/task-delivery",
       "description": "Task planning, plan review, implementation, review-fix loop and quality review"
+    },
+    {
+      "name": "write-brief",
+      "source": "./plugins/write-brief",
+      "description": "Write a short outcome-first brief for another agent or issue"
     }
   ]
 }

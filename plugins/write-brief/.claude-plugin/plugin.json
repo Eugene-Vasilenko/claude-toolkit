@@ -1,0 +1,9 @@
+{
+  "name": "write-brief",
+  "description": "Write a short outcome-first brief for another agent, subagent, claude -p run or GitHub issue.",
+  "author": { "name": "Eugene Vasilenko" },
+  "homepage": "https://github.com/Eugene-Vasilenko/claude-toolkit/tree/master/plugins/write-brief",
+  "repository": "https://github.com/Eugene-Vasilenko/claude-toolkit",
+  "license": "MIT",
+  "keywords": ["prompt","brief","skills"]
+}
