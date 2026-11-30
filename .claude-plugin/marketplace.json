@@ -1,12 +1,19 @@
 {
   "name": "claude-toolkit",
-  "owner": { "name": "Eugene Vasilenko" },
+  "owner": {
+    "name": "Eugene Vasilenko"
+  },
   "description": "Skills, agents, hooks and other tools for Claude Code",
   "plugins": [
     {
       "name": "forked-review",
       "source": "./plugins/forked-review",
       "description": "Multi-angle code review with forked sessions and prompt caching"
+    },
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow",
+      "description": "Commit, tidy branch history, rebase on parent, create or update pull request"
     }
   ]
 }
