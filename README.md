@@ -18,6 +18,7 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 | Plugin | Skills | What it does |
 |---|---|---|
 | [`review`](#review) | `/review:pr` | Multi-angle code review of a branch or PR using forked sessions and prompt caching |
+| [`git`](#git) | `/git:commit`, `/git:fixup`, `/git:reorganize`, `/git:rebase-on-parent` | Local git workflow: commits, fixups, history reorganization, rebasing on parent |
 
 ### review
 
@@ -32,6 +33,19 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 - Safety & cost: reviewers only get Read, Glob and Grep (no shell), reads are confined to the repo and run directory, and the repo's own hooks/MCP servers never run. Runs multiple headless sessions, so it costs more than a normal review (the runner prints an estimate per step).
 - Needs: `git`, Node.js, and `claude` 2.1.257+ or `opencode` 2.0+ (auto-detected; override with `--backend claude|opencode`). `gh` is optional (supplies base branch and PR/issue spec). Marked `disable-model-invocation`.
 - OpenCode V2 / Agent Skills symlink: `ln -s /path/to/claude-toolkit/plugins/review/skills/pr ~/.agents/skills/review-pr` (invoke as `@review-pr`).
+
+### git
+
+```
+/plugin install git@claude-toolkit
+```
+
+- `/git:commit` — Stage relevant changes and create Conventional Commits (splits different types into separate commits).
+- `/git:fixup` — Fold uncommitted fixes into the existing branch commits they belong to instead of adding fix commits.
+- `/git:reorganize` — Rewrite a messy committed branch history into a clean, logical series while keeping the final code identical.
+- `/git:rebase-on-parent` — Rebase the current branch onto the latest tip of its parent branch (handles rebased parents and intent-aware conflict resolution).
+
+None of the `git` skills ever push.
 
 ## Layout
 
