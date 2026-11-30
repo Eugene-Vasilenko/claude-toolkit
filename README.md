@@ -21,6 +21,7 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 | [`git`](#git) | `/git:commit`, `/git:fixup`, `/git:reorganize`, `/git:rebase-on-parent` | Local git workflow: commits, fixups, history reorganization, rebasing on parent |
 | [`gh`](#gh) | `/gh:pr`, `/gh:issue` | GitHub workflow via `gh` CLI: creating and updating pull requests and issues |
 | [`task`](#task) | `/task:orchestrate`, `/task:task-planning`, `/task:plan-review`, `/task:implementation`, `/task:review-fix`, `/task:quality-review` | Task planning, plan review, implementation, review-fix loop and quality review |
+| [`brief`](#brief) | `/brief:write` | Write concise, high-signal, outcome-first prompts for an AI agent |
 
 ### review
 
@@ -72,6 +73,15 @@ Needs `gh` CLI. Never pushes. Optional companion: `brief@claude-toolkit` (`/gh:p
 - `/task:implementation` — Delegate planned steps to Claude Code worker sessions.
 - `/task:review-fix` — Run multi-angle review and fix loop with a worker session.
 - `/task:quality-review` — Run interactive code quality review and refactoring.
+
+### brief
+
+```
+/plugin install brief@claude-toolkit
+/brief:write
+```
+
+- Writes concise, high-signal, outcome-first prompts for an AI agent with no memory of the current conversation: intent and why, checkable criteria, boundaries and escalation rules, real pointers/examples, and tool or output context.
 
 ## Layout
 

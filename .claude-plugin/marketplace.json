@@ -24,6 +24,11 @@
       "name": "task",
       "source": "./plugins/task",
       "description": "Task planning, plan review, implementation, review-fix loop and quality review"
+    },
+    {
+      "name": "brief",
+      "source": "./plugins/brief",
+      "description": "Write concise, high-signal, outcome-first prompts for an AI agent"
     }
   ]
 }
