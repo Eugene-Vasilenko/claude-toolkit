@@ -14,6 +14,11 @@
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
       "description": "Commit, tidy branch history, rebase on parent, create or update pull request"
+    },
+    {
+      "name": "task-delivery",
+      "source": "./plugins/task-delivery",
+      "description": "Task planning, plan review, implementation, review-fix loop and quality review"
     }
   ]
 }

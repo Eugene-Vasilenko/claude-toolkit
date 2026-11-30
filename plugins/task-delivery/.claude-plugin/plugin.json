@@ -1,0 +1,9 @@
+{
+  "name": "task-delivery",
+  "description": "Task delivery pipeline: planning, plan review, implementation via worker sessions, multi-angle review and fix loop, quality review.",
+  "author": { "name": "Eugene Vasilenko" },
+  "homepage": "https://github.com/Eugene-Vasilenko/claude-toolkit/tree/master/plugins/task-delivery",
+  "repository": "https://github.com/Eugene-Vasilenko/claude-toolkit",
+  "license": "MIT",
+  "keywords": ["planning","orchestration","review","skills"]
+}
