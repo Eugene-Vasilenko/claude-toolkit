@@ -20,7 +20,7 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 | [`review`](#review) | `/review:pr` | Multi-angle code review of a branch or PR using forked sessions and prompt caching |
 | [`git`](#git) | `/git:commit`, `/git:fixup`, `/git:reorganize`, `/git:rebase-on-parent` | Local git workflow: commits, fixups, history reorganization, rebasing on parent |
 | [`gh`](#gh) | `/gh:pr`, `/gh:issue` | GitHub workflow via `gh` CLI: creating and updating pull requests and issues |
-| [`task`](#task) | `/task:orchestrate`, `/task:task-planning`, `/task:plan-review`, `/task:implementation`, `/task:review-fix`, `/task:quality-review` | Task planning, plan review, implementation, review-fix loop and quality review |
+| [`task`](#task) | `/task:deliver`, `/task:design`, `/task:implement`, `/task:review-fix` | End-to-end task delivery: technical design, isolated worker implementation, multi-angle review-fix loop, and draft PR |
 | [`brief`](#brief) | `/brief:write` | Write concise, high-signal, outcome-first prompts for an AI agent |
 
 ### review
@@ -66,12 +66,14 @@ Needs `gh` CLI. Never pushes. Optional companion: `brief@claude-toolkit` (`/gh:p
 /plugin install task@claude-toolkit
 ```
 
-- `/task:orchestrate` — Orchestrate full-lifecycle task delivery (planning, worktree creation, worker delegation, multi-angle review).
-- `/task:task-planning` — Analyze a task and produce a structured implementation plan.
-- `/task:plan-review` — Audit an implementation plan before coding starts.
-- `/task:implementation` — Delegate planned steps to Claude Code worker sessions.
-- `/task:review-fix` — Run multi-angle review and fix loop with a worker session.
-- `/task:quality-review` — Run interactive code quality review and refactoring.
+- `/task:deliver` — End-to-end task delivery: design technical solution with the user, delegate implementation to an isolated coordinator, run up to 5 review-fix iterations recording decisions and out-of-scope issues, and hand off to `/gh:pr` for draft PR creation.
+- `/task:design` — Analyze a ticket or request, write a technical solution specification (including settled decisions) in `.claude/deliver/solution.md`, and resolve critical decisions with the user.
+- `/task:implement` — Isolated Implementation Coordinator: partition `.claude/deliver/solution.md` into outcome-first briefs (`brief:write`) and dispatch headless `claude -p` worker sessions.
+- `/task:review-fix` — Automated multi-angle review and fix loop (up to 5 iterations) using the `review` plugin in `--local` mode, recording autonomous decisions in `.claude/deliver/solution.md` and out-of-scope issues in `.claude/deliver/out-of-scope.md`.
+
+Setup & companion plugins for `/task:deliver`:
+- Add `.claude/deliver/` to your repository's `.gitignore` (or global gitignore) so task artifacts (`solution.md`, `out-of-scope.md`) stay untracked.
+- Install companion plugins from this marketplace: `review@claude-toolkit` (required by `review-fix`), `gh@claude-toolkit` (recommended for draft PR creation via `/gh:pr`), and `brief@claude-toolkit` (recommended for worker briefs).
 
 ### brief
 
@@ -91,7 +93,7 @@ plugins/<name>/
   skills/<skill>/SKILL.md
 ```
 
-Check before pushing: `claude plugin validate . --strict`.
+Check before pushing: `claude plugin validate .`.
 
 ## License
 
