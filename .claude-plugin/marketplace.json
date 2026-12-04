@@ -23,7 +23,7 @@
     {
       "name": "task",
       "source": "./plugins/task",
-      "description": "Task planning, plan review, implementation, review-fix loop and quality review"
+      "description": "End-to-end task delivery: technical design, isolated worker implementation, multi-angle review-fix loop, and draft PR"
     },
     {
       "name": "brief",
