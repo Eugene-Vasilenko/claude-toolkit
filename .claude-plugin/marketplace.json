@@ -6,23 +6,23 @@
   "description": "Skills, agents, hooks and other tools for Claude Code",
   "plugins": [
     {
-      "name": "forked-review",
-      "source": "./plugins/forked-review",
+      "name": "review",
+      "source": "./plugins/review",
       "description": "Multi-angle code review with forked sessions and prompt caching"
     },
     {
-      "name": "git-workflow",
-      "source": "./plugins/git-workflow",
+      "name": "git",
+      "source": "./plugins/git",
       "description": "Commit, tidy branch history, rebase on parent, create or update pull request"
     },
     {
-      "name": "task-delivery",
-      "source": "./plugins/task-delivery",
+      "name": "task",
+      "source": "./plugins/task",
       "description": "Task planning, plan review, implementation, review-fix loop and quality review"
     },
     {
-      "name": "write-brief",
-      "source": "./plugins/write-brief",
+      "name": "brief",
+      "source": "./plugins/brief",
       "description": "Write a short outcome-first brief for another agent or issue"
     }
   ]

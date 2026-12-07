@@ -1,0 +1,9 @@
+{
+  "name": "git",
+  "description": "Git workflow skills: commit, tidy branch history (fixup or reorganize), rebase on parent branch, create or update pull request.",
+  "author": { "name": "Eugene Vasilenko" },
+  "homepage": "https://github.com/Eugene-Vasilenko/claude-toolkit/tree/master/plugins/git",
+  "repository": "https://github.com/Eugene-Vasilenko/claude-toolkit",
+  "license": "MIT",
+  "keywords": ["git","commit","rebase","pull-request","skills"]
+}
