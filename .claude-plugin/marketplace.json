@@ -14,6 +14,11 @@
       "name": "git",
       "source": "./plugins/git",
       "description": "Commit, fixup commits, reorganize branch history, and rebase on parent"
+    },
+    {
+      "name": "gh",
+      "source": "./plugins/gh",
+      "description": "GitHub workflow skills via gh CLI: create or update pull requests and issues"
     }
   ]
 }

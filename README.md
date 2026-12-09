@@ -19,6 +19,7 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 |---|---|---|
 | [`review`](#review) | `/review:pr` | Multi-angle code review of a branch or PR using forked sessions and prompt caching |
 | [`git`](#git) | `/git:commit`, `/git:fixup`, `/git:reorganize`, `/git:rebase-on-parent` | Local git workflow: commits, fixups, history reorganization, rebasing on parent |
+| [`gh`](#gh) | `/gh:pr`, `/gh:issue` | GitHub workflow via `gh` CLI: creating and updating pull requests and issues |
 
 ### review
 
@@ -46,6 +47,17 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 - `/git:rebase-on-parent` — Rebase the current branch onto the latest tip of its parent branch (handles rebased parents and intent-aware conflict resolution).
 
 None of the `git` skills ever push.
+
+### gh
+
+```
+/plugin install gh@claude-toolkit
+```
+
+- `/gh:pr` — Create or update a GitHub PR via `gh` with base-branch detection (including stacked PRs), title/body formatting, and issue linking.
+- `/gh:issue` — Create or update a GitHub issue via `gh` with duplicate check, outcome-first structure, and label validation.
+
+Needs `gh` CLI. Never pushes. Optional companion: `brief@claude-toolkit` (`/gh:pr` and `/gh:issue` invoke `brief:write` when installed so PRs and issues are written for AI agents as well as humans).
 
 ## Layout
 
