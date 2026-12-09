@@ -1,0 +1,9 @@
+{
+  "name": "gh",
+  "description": "GitHub workflow skills via gh CLI: create or update pull requests and issues.",
+  "author": { "name": "Eugene Vasilenko" },
+  "homepage": "https://github.com/Eugene-Vasilenko/claude-toolkit/tree/master/plugins/gh",
+  "repository": "https://github.com/Eugene-Vasilenko/claude-toolkit",
+  "license": "MIT",
+  "keywords": ["github", "gh", "pull-request", "pr", "issues", "skills"]
+}
