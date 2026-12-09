@@ -37,7 +37,7 @@ A big PR is split into parts: one baseline per part, every angle runs on every p
 
 The reviewed repository's own hooks, MCP servers and settings never run in these sessions (`--setting-sources user`); the baseline reads its `CLAUDE.md` and rules explicitly.
 
-Details (permissions, cold angles, turn limits) are explained in comments in `scripts/forked-review.mjs`.
+Open `${CLAUDE_SKILL_DIR}/scripts/forked-review.mjs` only when a permission or turn-limit error needs explaining; the reasons are in its comments.
 
 ## Workflow
 
@@ -49,7 +49,7 @@ The user asks to resume or continue a stopped review, or runs `/review:pr resume
 
 ### Phase 0: Resolve inputs
 
-`RUN prepare [--base <branch>] [--scope committed|working-tree|both] [--angles a,b] [--hint "<text>"]`. Scope default `committed` ("ignore local changes" = committed). Pass the user's wishes about angles like this:
+`RUN prepare [--base <branch>] [--scope committed|working-tree|both] [--angles a,b] [--hint "<text>"] [--spec <path>] [--local]`. Scope default `committed` ("ignore local changes" = committed). Pass `--spec <path>` to supply a local requirements/solution file (and `--local` to review local branch commits against base without matching a remote PR head). Pass the user's wishes about angles like this:
 
 - An exact set ("only security and correctness"): `--angles security,correctness`. No analyze fork runs then.
 - Any other wish ("also security", "skip simplicity", "this is risky auth code"): `--hint "<the user's words>"`. Do not interpret it, the analyze fork knows the diff. When unsure whether it is an exact set, use `--hint`.
@@ -65,7 +65,16 @@ The user asks to resume or continue a stopped review, or runs `/review:pr resume
 
 `RUN analyze $SLUG` with `run_in_background`; it runs for minutes. Wait for it, do not poll. It removes the run directory itself after printing the report (the permission to run `RUN` may not reach the turn in which the background run ends). Add `--keep` only if the user wants to ask follow-up questions about the run. Progress is in `<tmpdir>/review-$SLUG/progress.log`, read it only if the user asks.
 
-Success: stdout is the `Angles:` and `WHY:` lines and the final report, stderr is the cost summary with, per pass, `turns` and `cache` (the share of input served from the prompt cache; a low value on a fork means the baseline's cache was lost) and what it actually looked at (`diff N/M files` = changed files whose diff it read, for a fork including what the baseline read; `other files read`, greps, `truncated` = a tool result cut to a preview, `denied` = refused commands). Failure (exit 1) prints the paths of the logs: read them. The run can be resumed: tell the user the reason (the error text is in the output) and, for a limit, when it resets; then `RUN resume` reuses the chosen angles and every report already saved (a partial one too) and runs only the rest (`reused` in the cost summary). Run `RUN cleanup $SLUG` only if you give up. A failed angle does not fail the run: the report lists it as failed. A partial angle (turn limit) is named in the report; to review it deeper, run again with a higher `REVIEW_MAX_TURNS`.
+Success:
+- stdout: the `Angles:` and `WHY:` lines, then the final report.
+- stderr: the cost summary. Per pass it shows `turns` and `cache` (share of input served from the prompt cache; a low value on a fork means the baseline's cache was lost).
+- Coverage per pass: `diff N/M files` (changed files whose diff it read; for a fork, including what the baseline read), `other files read`, greps, `truncated` (a tool result cut to a preview), `denied` (refused commands).
+
+Failure (exit 1) prints the paths of the logs: read them.
+- The run can be resumed. Tell the user the reason (the error text is in the output) and, for a limit, when it resets. `RUN resume` reuses the chosen angles and every report already saved (a partial one too) and runs only the rest (`reused` in the cost summary).
+- Run `RUN cleanup $SLUG` only if you give up.
+- A failed angle does not fail the run: the report lists it as failed.
+- A partial angle (turn limit) is named in the report; to review it deeper, run again with a higher `REVIEW_MAX_TURNS`.
 
 ### Phase 3: Report
 

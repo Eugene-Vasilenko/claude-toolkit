@@ -1,6 +1,6 @@
 {
   "name": "brief",
-  "description": "Write a short outcome-first brief for another agent, subagent, claude -p run or GitHub issue.",
+  "description": "Write concise, high-signal, outcome-first prompts for an AI agent.",
   "author": { "name": "Eugene Vasilenko" },
   "homepage": "https://github.com/Eugene-Vasilenko/claude-toolkit/tree/master/plugins/brief",
   "repository": "https://github.com/Eugene-Vasilenko/claude-toolkit",

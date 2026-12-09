@@ -1,10 +1,10 @@
 ---
 name: pr
 description: >
-  Create or update the GitHub pull request for the current branch: pick or verify the base branch, write or refresh the title and body following project conventions, link the issue, and open or edit the PR with gh. Never pushes.
+  Creates or updates the GitHub pull request for the current branch: pick or verify the base branch, write or refresh the title and body following project conventions, link the issue, and open or edit the PR with gh. Never pushes.
 argument-hint: '[base-branch] [--ready|--draft]'
 disable-model-invocation: true
-allowed-tools: Read Bash(git status *) Bash(git branch --show-current) Bash(git log *) Bash(git diff *) Bash(git fetch *) Bash(git rev-parse *) Bash(git rev-list *) Bash(git merge-base *) Bash(gh pr view *) Bash(gh pr list *) Bash(gh issue view *) Bash(gh pr create *) Bash(gh pr edit *) Bash(gh pr ready *) Bash(gh repo view *)
+allowed-tools: Read Skill(brief:write) Bash(git status *) Bash(git branch --show-current) Bash(git log *) Bash(git diff *) Bash(git fetch *) Bash(git rev-parse *) Bash(git rev-list *) Bash(git merge-base *) Bash(gh pr view *) Bash(gh pr list *) Bash(gh issue view *) Bash(gh pr create *) Bash(gh pr edit *) Bash(gh pr ready *) Bash(gh repo view *)
 ---
 
 # Create or update PR for the current branch
@@ -26,9 +26,10 @@ Check for existing PRs on the current branch with `gh pr list --head "<branch>" 
 - **Issue.** Take the issue/task ID from the branch name (or commits/conversation if not in the branch). For a GitHub issue number, verify it with `gh issue view`; closed → warn.
 - **Title** becomes the squash commit: Conventional Commits 1.0.0, imperative mood, at most 72 chars (including the task ID). Include the issue/task ID when one exists—follow the project's format if defined, otherwise put it after the colon as `[#<num>]` or `[<KEY-123>]` (e.g. `fix(auth): [#42] handle expired token`). Write it from the change, not by copying the issue title.
 - **Unmergeable commits.** Warn if the branch contains commits the project forbids merging (e.g. WIP or temporary commits).
-- **Body.** Fill the template below (the repo's `.github/pull_request_template.md` replaces it if present). Keep only sections with content:
+- **Body.** Assume an AI agent (as well as humans) will read this PR to review it. If the `brief:write` skill is available, invoke it first to guide the writing; otherwise keep it short, signal-dense, and focused on what changed and why. Fill the template below, keeping only sections with content:
+  - Keep it easy to scan: plain language, short sentences, crisp bullets with the key point first, no walls of text.
   - Scale length to the change: a tiny fix needs only the issue line (or one sentence if there is no issue); most PRs fit in a few short bullets.
-  - Explain what changed and why in plain terms—no diff walkthroughs, commit-by-commit recaps, file lists, test plans, or attribution. Never repeat the same point across sections.
+  - No diff walkthroughs, commit-by-commit recaps, file lists, test plans, or attribution. Never repeat the same point across sections.
 
   ```markdown
   ## Summary
@@ -46,7 +47,7 @@ Check for existing PRs on the current branch with `gh pr list --head "<branch>" 
 
   The issue line (`Closes #<issue>`, or `Refs #<issue>` if partial) applies to GitHub issues; no GitHub issue → no line (unless project instructions define another format).
 
-- **Report** URL, base, title, draft status, and issue.
+- **Verify, then report.** After `gh pr create` or `gh pr edit`, run `gh pr view --json url,baseRefName,isDraft,title` and check it matches the intent (fix and repeat if not). Then report URL, base, title, draft status, and issue.
 
 ## Mode: create
 
@@ -55,7 +56,7 @@ Check for existing PRs on the current branch with `gh pr list --head "<branch>" 
 ## Mode: update
 
 - Compare the existing PR (`title`, `body`, `baseRefName`, `isDraft`) against `origin/<base>..HEAD` and commits.
-- **Preserve manual edits.** Keep user-added context, checked template boxes, links, screenshots, and custom sections that are still accurate. Update only what became stale or missing; remove items only if the code they describe was reverted.
+- **Preserve manual edits.** Keep user-added context, checked boxes, links, screenshots, and custom sections that are still accurate. Update only what became stale or missing; remove items only if the code they describe was reverted.
 - **Title.** Keep the current title if it still accurately describes the whole PR and includes the issue/task ID (when one exists); do not churn it for cosmetic wording changes.
 - **Base & stacked PR.** Change `--base` only if the arguments name a different branch or the stacked parent PR changed/merged (and update or remove the `Stacked on #<pr>` line accordingly).
 - **Draft / Ready.** Never flip draft status automatically. Change it only when the arguments explicitly include `--ready` (`gh pr ready <number>`) or `--draft` (`gh pr ready --undo <number>`).

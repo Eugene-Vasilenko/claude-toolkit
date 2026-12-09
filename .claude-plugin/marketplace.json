@@ -13,7 +13,12 @@
     {
       "name": "git",
       "source": "./plugins/git",
-      "description": "Commit, tidy branch history, rebase on parent, create or update pull request"
+      "description": "Commit, fixup commits, reorganize branch history, and rebase on parent"
+    },
+    {
+      "name": "gh",
+      "source": "./plugins/gh",
+      "description": "GitHub workflow skills via gh CLI: create or update pull requests and issues"
     },
     {
       "name": "task",
@@ -23,7 +28,7 @@
     {
       "name": "brief",
       "source": "./plugins/brief",
-      "description": "Write a short outcome-first brief for another agent or issue"
+      "description": "Write concise, high-signal, outcome-first prompts for an AI agent"
     }
   ]
 }

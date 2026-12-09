@@ -3,7 +3,7 @@
  * Runner for the review skill. Works on Linux, macOS and Windows (Node built-ins only).
  *
  *   node forked-review.mjs prepare [--base <branch>] [--scope committed|working-tree|both]
- *                                  [--angles a,b] [--hint "<text>"]
+ *                                  [--angles a,b] [--hint "<text>"] [--spec <path>] [--local]
  *   node forked-review.mjs baseline <slug>
  *   node forked-review.mjs analyze <slug> [--keep] prints the final consolidated report, then removes the run
  *                                                  directory (--keep: leave it; `cleanup` removes it later)
@@ -52,6 +52,8 @@ function parseArgs(argv) {
       scope: { type: 'string' },
       angles: { type: 'string' },
       hint: { type: 'string' },
+      spec: { type: 'string' },
+      local: { type: 'boolean' },
       keep: { type: 'boolean' },
     },
   });

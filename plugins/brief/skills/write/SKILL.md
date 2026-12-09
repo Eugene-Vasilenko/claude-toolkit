@@ -1,39 +1,44 @@
 ---
 name: write
 description: >
-  Write a brief for another agent or reader. Use BEFORE creating a GitHub issue, running `claude -p`, or spawning a subagent, and when asked for a prompt, task, issue, review request or test request.
-allowed-tools: Read Glob Grep Bash
+  Writes concise, high-signal prompts for an AI agent with no memory of this conversation. Use before drafting any prompt, brief, specification, description, or handoff that an AI agent will execute or review. Do not use for performing the task or review itself, or for answering the user directly.
+allowed-tools: Read Glob Grep
 ---
 
-# Write a Brief
+# Write a Prompt for an AI Agent
 
-A brief tells another agent (or a future one reading an issue) what to achieve. It has no memory of this conversation: it knows only the brief and what it can read in the repo.
+The reader is an AI agent with no memory of this conversation: it knows only what you write and what it can read in the repository.
 
-## Default: short, outcome-first, agent keeps freedom
+If the goal, scope, or acceptance criteria are unclear, ask at most 1–3 brief questions for real blockers before drafting; pick sensible defaults for minor details. Use read-only tools only for quick, targeted lookups (exact paths, commands, or symbols) instead of deep codebase exploration—leave full investigation to the executing agent. Output the ready-to-use prompt in a single fenced code block so it can be copied directly; note any brief assumptions after the block, not inside it.
 
-State the result and how to check it. Leave the implementation to the agent. Add detail only when the user asks for it, or a mistake is expensive (migrations, security, data loss). Typical size: 5-15 lines. Too short also fails: the agent misreads the goal or repeats work. Short on "how", complete on "what, why, done when, limits".
+## Core principles
 
-## Skeleton
+- **Outcome-first (what and why, not how).** State the goal and the reason behind it; leave implementation choices open unless a decision is already settled or a mistake is costly (migrations, security, data loss).
+- **Minimal, not underspecified.** Match length to complexity: a simple task needs 1–3 sentences with no headings; use 5–15 lines (or more) only when scope, context, or risk requires it. Too short fails too—missing intent, checks, or boundaries cause guesswork and wasted turns.
+- **One focused task.** Keep unrelated goals out of the same prompt; split large or multi-stage work into separate prompts.
+- **Easy to scan.** Put the key point first and avoid walls of text; add sections or short bullets only when the prompt has multiple distinct parts, not for a 1–3 sentence ask.
 
-1. **Goal and why**: the result and the reason, 1-3 sentences. The reason lets the agent decide details itself.
-2. **Done when**: a checkable criterion (command, test, observable behavior). Everything it is judged on must be visible in the brief.
-3. **Boundaries**: only what the agent cannot discover itself: decisions already taken, out of scope, risky areas. Name concrete things to avoid, not generic "Do not" lists.
-4. **Pointers**: doc page, reference file to imitate, issue/plan number. Pass real material (error text, screenshot or file path) instead of describing it. No lists of files or line numbers.
-5. **Freedom and report**: "implementation choices are yours; return doubts and decisions in your final answer", plus the output format the caller needs (the `summary` field when a JSON schema is used).
-6. **Environment** (when the agent works elsewhere or touches a running system): worktree path, what is running (ports), what may be changed, where the report goes.
+## What to include (only what applies)
 
-Never include: "be thorough", "double-check", "think hard", "CRITICAL" or ALL CAPS (state the reason instead), role-play, rules that contradict each other, or text copied from CLAUDE.md/rules (the agent loads them; a pointer like "read `docs/x.md` first" is fine).
+1. **Intent and why**: the goal, problem, or expected result and why it matters (1–3 sentences). The reason lets the agent resolve edge cases and trade-offs without guessing.
+2. **Checkable criteria**: observable outcomes the agent can verify itself (behavior, test case, command). Everything the agent is judged on must be visible in the prompt.
+3. **Boundaries, decisions, and escalation**:
+   - expected action mode when not obvious (e.g., implement and run tests, propose a plan without editing files, or read-only investigation);
+   - what is out of scope, must not be touched, or specific patterns to avoid (name concrete patterns, not generic "don't make it generic" lists);
+   - non-obvious decisions already settled (with the reason and rejected option if it matters);
+   - when to stop and ask or report uncertainty instead of guessing (e.g. missing data, broken assumptions, destructive or external actions).
+4. **Pointers and canonical examples**: pass real material (error text, doc path, reference file to imitate, screenshot/ID) instead of paraphrasing what the repo or diff already shows. When style or subtle behavior matters, one concrete example beats a paragraph of rules.
+5. **Tools, context, and output shape** (when relevant): exact commands, tools, or authoritative sources (to avoid wrong-tool dead ends), non-discoverable environment facts (paths, running services/ports, editable scope), and the expected response or artifact format.
 
-## Variants
+## What to leave out
 
-- **Execute**: the skeleton. Commit message: ask for a Conventional Commit, do not dictate the text.
-- **Plan**: skeleton plus "return a plan and open questions, change no code".
-- **Review**: if the project has its own review skill or command, use it instead of an ad-hoc prompt. Otherwise give the diff/plan/spec reference and what counts as a gap. Do not pass the author's reasoning. Say what to skip (e.g. style): a reviewer asked to find problems always finds something. Review committed work, say if working-tree changes count. The spec and issue text are claims that may be outdated; decisions made during the work may be missing from them. Read-only tools. Output: findings with severity.
-- **Test**: say what to test and the risk areas, not every case; give the environment (item 6) and a verdict format (PASS / FAIL / BLOCKED). The agent picks cases, runs the app, reports evidence (commands, output, screenshots).
-- **GitHub issue**: `Problem` (symptom, where, cause if known) / `Expected` / `Acceptance`, optional `Out of scope` (useful for sub-issues). Leave design choices open ("how to detect X is decided in the fix"). Link parent/related issues. An issue is a future prompt: no step-by-step solution.
+- Pressure wording and thoroughness boosters ("be thorough", "double-check", "CRITICAL", ALL CAPS)—state the reason or an explicit check instead; modern models overreact with redundant tool calls.
+- Manual reasoning scaffolds ("think hard", "think step-by-step", "use a scratchpad")—they collide with native extended thinking.
+- Heavy role-play personas, contradicting rules, or verbose few-shot reasoning chains.
+- Rules already in `CLAUDE.md` or project rules (the reader loads them; a pointer like "read `docs/x.md`" is enough).
+- Step-by-step solutions, exhaustive file lists, or diff walkthroughs when the reader can inspect the repo.
 
-## Before sending
+## Before finalizing
 
-- Could the agent finish and be wrong without knowing it? Add a check to "Done when".
-- Does any line dictate how, not what? Remove it unless the user asked.
-- Goal still unclear or the task is big? Do not write the brief yet: clarify with the user, write a short spec, and brief from it. Split long work into sessions; one brief per session.
+- Could a fresh agent with only this prompt and the repo misread the intent, guess on ambiguity, or finish wrong without knowing it? Add the missing context, check, or stop condition.
+- If removing a line wouldn't change what the agent does, cut it. Also cut or reconcile anything that repeats what the repo/diff already shows, contradicts another rule, or dictates *how* when *what* is enough.

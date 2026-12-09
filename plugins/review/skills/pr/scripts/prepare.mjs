@@ -1,6 +1,7 @@
 // Command: prepare
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import { changedFileCount, nearestParent, planShards, sh, untrackedFiles, writeDiffFiles } from './git.mjs';
 import { MAX_PARTS, SCOPES, allFilesPath, checkAngles, diffPath, fail, filesPath, hintPath, save, slugDir, specPath } from './run.mjs';
@@ -29,26 +30,40 @@ function findPr(worktree) {
 
 /** The base branch: the PR's, else --base, else the nearest parent branch. */
 function resolveBase(opts, pr, worktree, branch) {
-  if (pr && opts.has('base') && opts.get('base') !== pr.baseRefName) {
-    fail(`--base ${opts.get('base')} contradicts the PR base ${pr.baseRefName}: drop --base`);
+  const optBase = opts.get('base')?.replace(/^origin\//, '');
+  if (pr && optBase && optBase !== pr.baseRefName) {
+    fail(`--base ${optBase} contradicts the PR base ${pr.baseRefName}: drop --base`);
   }
-  return pr?.baseRefName ?? opts.get('base') ?? nearestParent(worktree, branch);
+  return pr?.baseRefName ?? optBase ?? nearestParent(worktree, branch);
 }
 
-/** Spec = PR text + linked issue (the PR's closing reference only). Empty when there is no PR. */
-function buildSpec(pr, worktree) {
-  if (!pr) {
-    return '';
+/** Spec = PR text + linked issue (closing reference) + optional --spec file. Empty when none exist. */
+function buildSpec(pr, worktree, specFile) {
+  const parts = [];
+  if (pr) {
+    parts.push(`# PR #${pr.number}: ${pr.title}\nSource: ${pr.url}\n${pr.body}`);
+    // The URL, not the number: the issue may live in another repository.
+    const issue = String(pr.closingIssuesReferences?.[0]?.url ?? '');
+    if (issue) {
+      try {
+        const i = JSON.parse(sh('gh', ['issue', 'view', issue, '--json', 'number,url,title,body'], worktree));
+        parts.push(`# Issue #${i.number}: ${i.title}\nSource: ${i.url}\n${i.body}`);
+      } catch {
+        console.error(`warning: the linked issue ${issue} could not be read, the spec has the PR text only`);
+      }
+    }
   }
-  const parts = [`# PR #${pr.number}: ${pr.title}\nSource: ${pr.url}\n${pr.body}`];
-  // The URL, not the number: the issue may live in another repository.
-  const issue = String(pr.closingIssuesReferences?.[0]?.url ?? '');
-  if (issue) {
+  if (specFile) {
+    let text;
     try {
-      const i = JSON.parse(sh('gh', ['issue', 'view', issue, '--json', 'number,url,title,body'], worktree));
-      parts.push(`# Issue #${i.number}: ${i.title}\nSource: ${i.url}\n${i.body}`);
-    } catch {
-      console.error(`warning: the linked issue ${issue} could not be read, the spec has the PR text only`);
+      text = readFileSync(resolve(process.cwd(), specFile), 'utf8').trim();
+    } catch (e) {
+      fail(`cannot read --spec file "${specFile}": ${e.message}`);
+    }
+    if (!text) {
+      console.error(`warning: --spec file "${specFile}" is empty`);
+    } else {
+      parts.push(`# Task Specification\nSource: ${specFile}\n${text}`);
     }
   }
   return parts.join('\n\n');
@@ -75,7 +90,7 @@ function checkClaudeVersion() {
 export function prepare(opts) {
   checkClaudeVersion();
   const worktree = sh('git', ['rev-parse', '--show-toplevel'], process.cwd());
-  const pr = findPr(worktree);
+  const pr = opts.has('local') ? undefined : findPr(worktree);
   const branch = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD'], worktree);
   // A random suffix: two runs on the same branch (or same-named branches of different repos) never share a directory.
   // A slug must start with a word character (a leading '-' would read as a flag): a branch named in non-ASCII
@@ -89,7 +104,7 @@ export function prepare(opts) {
     // A stale or unpushed local branch would be reviewed silently otherwise.
     fail('local HEAD is not the PR head: fetch, pull or push so the branch matches the PR');
   }
-  // The PR's own base commit when this clone has it (a stale origin/<base> would show other people's commits), else the remote branch.
+  // The PR's own base commit when this clone has it (a stale origin/<base> would show other people's commits), else origin/<base>, else local <base>.
   let ref = `origin/${base}`;
   if (pr?.baseRefOid) {
     try {
@@ -97,6 +112,17 @@ export function prepare(opts) {
       ref = pr.baseRefOid;
     } catch {
       // not fetched: origin/<base>
+    }
+  } else {
+    try {
+      sh('git', ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${base}^{commit}`], worktree);
+    } catch {
+      try {
+        sh('git', ['rev-parse', '--verify', '--quiet', `${base}^{commit}`], worktree);
+        ref = base;
+      } catch {
+        // leave origin/<base> so git reports the missing ref clearly
+      }
     }
   }
 
@@ -128,7 +154,7 @@ export function prepare(opts) {
     if (opts.get('hint')) {
       writeFileSync(hintPath(slug), opts.get('hint'));
     }
-    const spec = buildSpec(pr, worktree);
+    const spec = buildSpec(pr, worktree, opts.get('spec'));
     if (spec) {
       writeFileSync(specPath(slug), spec);
     }

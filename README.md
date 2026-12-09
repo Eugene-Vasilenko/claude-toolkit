@@ -18,9 +18,10 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 | Plugin | Skills | What it does |
 |---|---|---|
 | [`review`](#review) | `/review:pr` | Multi-angle code review of a branch or PR using forked sessions and prompt caching |
-| [`git`](#git) | `/git:commit`, `/git:tidy-branch`, `/git:rebase-on-parent`, `/git:pr` | Git workflow: commits, history cleanup, rebasing on parent, creating/updating PRs |
+| [`git`](#git) | `/git:commit`, `/git:fixup`, `/git:reorganize`, `/git:rebase-on-parent` | Local git workflow: commits, fixups, history reorganization, rebasing on parent |
+| [`gh`](#gh) | `/gh:pr`, `/gh:issue` | GitHub workflow via `gh` CLI: creating and updating pull requests and issues |
 | [`task`](#task) | `/task:orchestrate`, `/task:task-planning`, `/task:plan-review`, `/task:implementation`, `/task:review-fix`, `/task:quality-review` | Task planning, plan review, implementation, review-fix loop and quality review |
-| [`brief`](#brief) | `/brief:write` | Write a short outcome-first brief for another agent, `claude -p` run, or GitHub issue |
+| [`brief`](#brief) | `/brief:write` | Write concise, high-signal, outcome-first prompts for an AI agent |
 
 ### review
 
@@ -29,14 +30,11 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 /review:pr
 ```
 
-- Reviews the current branch against its base. Optional: name the angles ("security and correctness only"), a base branch, or include uncommitted changes. Resume a stopped run with `/review:pr resume`.
-- Angles: architecture, correctness, security, reuse, hygiene, simplicity, root cause. A fork that knows the diff picks the angles by the size and kind of the change, or follows your wishes (`/review:pr also check security`).
-- Your main session stays small: it never reads the diff or the angle reports, it only receives the final report.
-- Output: one checklist (BLOCKER > WARNING > NIT), questions for the author, deferred tech debt. Findings are re-checked against the code before they are reported. Nothing is written into your repo.
-- Cost: one baseline session, an analyze fork, parallel sessions and a consolidation fork, so more than a normal review. The runner prints an estimated cost per step.
-- Safety: reviewers get only Read, Glob and Grep (no shell), reads are confined to the repo and the run directory, and the reviewed repo's own hooks and MCP servers never run. Needs `claude` 2.1.257 or newer.
-- Needs: `git`, Node.js, `claude` CLI. `gh` is optional: it supplies the base branch and the spec (PR text and linked issue). Without it, pass a base branch.
-- Runs only when you call it: the skill is marked `disable-model-invocation`, so Claude never starts it by itself.
+- Reviews the current branch against its base using one warm baseline session, an analyze fork that picks the angles, parallel angle passes, and a consolidation fork that verifies and merges findings.
+- Angles: architecture, correctness, security, reuse, hygiene, simplicity, root cause. Pass custom wishes (`/review:pr also check security`), a base branch, or `working-tree` for uncommitted changes. Resume a stopped run with `/review:pr resume`.
+- Output: one checklist (`BLOCKER` > `WARNING` > `NIT`), questions for the author, and deferred tech debt. Main session stays small; nothing is written into your repo.
+- Safety & cost: reviewers only get Read, Glob and Grep (no shell), reads are confined to the repo and run directory, and the repo's own hooks/MCP servers never run. Runs multiple headless sessions, so it costs more than a normal review (the runner prints an estimate per step).
+- Needs: `git`, Node.js, `claude` 2.1.257+. `gh` is optional (supplies base branch and PR/issue spec). Marked `disable-model-invocation`.
 
 ### git
 
@@ -45,11 +43,22 @@ No GitHub SSH key? Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 ```
 
 - `/git:commit` — Stage relevant changes and create Conventional Commits (splits different types into separate commits).
-- `/git:tidy-branch` — Clean up branch commits in `fixup` (fold uncommitted fixes into existing commits) or `reorganize` (rewrite history into a clean series) mode.
+- `/git:fixup` — Fold uncommitted fixes into the existing branch commits they belong to instead of adding fix commits.
+- `/git:reorganize` — Rewrite a messy committed branch history into a clean, logical series while keeping the final code identical.
 - `/git:rebase-on-parent` — Rebase the current branch onto the latest tip of its parent branch (handles rebased parents and intent-aware conflict resolution).
-- `/git:pr` — Create or update a GitHub PR via `gh` with base-branch detection (including stacked PRs), title/body formatting, and issue linking.
 
 None of the `git` skills ever push.
+
+### gh
+
+```
+/plugin install gh@claude-toolkit
+```
+
+- `/gh:pr` — Create or update a GitHub PR via `gh` with base-branch detection (including stacked PRs), title/body formatting, and issue linking.
+- `/gh:issue` — Create or update a GitHub issue via `gh` with duplicate check, outcome-first structure, and label validation.
+
+Needs `gh` CLI. Never pushes. Optional companion: `brief@claude-toolkit` (`/gh:pr` and `/gh:issue` invoke `brief:write` when installed so PRs and issues are written for AI agents as well as humans).
 
 ### task
 
@@ -71,7 +80,7 @@ None of the `git` skills ever push.
 /brief:write
 ```
 
-- Produces a short (5–15 lines), outcome-first brief for another agent, subagent, `claude -p` run, or GitHub issue: goal and why, checkable done criteria, boundaries, pointers, and expected report format.
+- Writes concise, high-signal, outcome-first prompts for an AI agent with no memory of the current conversation: intent and why, checkable criteria, boundaries and escalation rules, real pointers/examples, and tool or output context.
 
 ## Layout
 
